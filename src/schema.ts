@@ -1892,6 +1892,13 @@ export interface components {
           height: number;
           /** @description Positioning and size */
           size: components["schemas"]["ImageSize"];
+          /**
+           * @description Whether the image is animated (GIF, APNG or animated WebP)
+           *
+           * `false` if this could not be determined
+           * @default false
+           */
+          animated?: boolean;
         }
       | {
           /** @enum {string} */
@@ -2047,6 +2054,13 @@ export interface components {
       height: number;
       /** @description Positioning and size */
       size: components["schemas"]["ImageSize"];
+      /**
+       * @description Whether the image is animated (GIF, APNG or animated WebP)
+       *
+       * `false` if this could not be determined
+       * @default false
+       */
+      animated?: boolean;
     };
     /** @description Image positioning and size */
     ImageSize: "Large" | "Preview";

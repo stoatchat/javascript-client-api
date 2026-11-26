@@ -10724,6 +10724,11 @@
                     "$ref": "#/components/schemas/ImageSize"
                   }
                 ]
+              },
+              "animated": {
+                "description": "Whether the image is animated (GIF, APNG or animated WebP)\n\n`false` if this could not be determined",
+                "default": false,
+                "type": "boolean"
               }
             }
           },
@@ -11205,6 +11210,11 @@
                 "$ref": "#/components/schemas/ImageSize"
               }
             ]
+          },
+          "animated": {
+            "description": "Whether the image is animated (GIF, APNG or animated WebP)\n\n`false` if this could not be determined",
+            "default": false,
+            "type": "boolean"
           }
         }
       },

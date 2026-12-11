@@ -2145,6 +2145,11 @@ export interface components {
        * https://docs.rs/revolt-models/latest/revolt_models/v0/enum.MessageFlags.html
        */
       flags?: number | null;
+      /**
+       * @description Should this message be auto-acked. Defaults to false
+       * @default false
+       */
+      auto_ack?: boolean;
     };
     /** @description What this message should reply to and how */
     ReplyIntent: {

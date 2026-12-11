@@ -11565,6 +11565,11 @@
             "format": "uint32",
             "minimum": 0.0,
             "nullable": true
+          },
+          "auto_ack": {
+            "description": "Should this message be auto-acked. Defaults to false",
+            "default": false,
+            "type": "boolean"
           }
         }
       },

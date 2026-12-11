@@ -79,6 +79,7 @@ export type Override = components['schemas']['Override'];
 export type DataDefaultChannelPermissions = components['schemas']['DataDefaultChannelPermissions'];
 export type Webhook = components['schemas']['Webhook'];
 export type CreateWebhookBody = components['schemas']['CreateWebhookBody'];
+export type NotificationSettingPreference = components['schemas']['NotificationSettingPreference'];
 export type CreateServerLegacyResponse = components['schemas']['CreateServerLegacyResponse'];
 export type Server = components['schemas']['Server'];
 export type Category = components['schemas']['Category'];

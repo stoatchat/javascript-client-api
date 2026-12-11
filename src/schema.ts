@@ -220,6 +220,11 @@ export interface paths {
     /** Creates a webhook which 3rd party platforms can use to send messages */
     post: operations["webhook_create_create_webhook"];
   };
+  "/channels/{target}/notifications": {
+    get: operations["notifications_get_notifications_get"];
+    /** Pass the kind of notifications you want to receive for this channel. This overrides any server preferences */
+    put: operations["notifications_set_notifications_set"];
+  };
   "/servers/create": {
     /** Create a new server. */
     post: operations["server_create_create_server"];
@@ -309,6 +314,12 @@ export interface paths {
     put: operations["discover_discover_add_discover_add"];
     /** This cannot be used if your request is no longer in the queue (ie approved or rejected). If you wish to reapply after a rejection, submit another POST. This endpoint is ONLY USEFUL in production on stoat.chat/app . */
     delete: operations["discover_discover_remove_discover_remove"];
+  };
+  "/servers/{target}/notifications": {
+    /** Fetch the kind of notifications you receive for this server. Channels may override this preference */
+    get: operations["notifications_get_notifications_get"];
+    /** Pass the kind of notifications you want to receive for this server. Channels may override this preference */
+    put: operations["notifications_set_notifications_set"];
   };
   "/invites/{target}": {
     /** Fetch an invite by its id. */
@@ -2309,6 +2320,11 @@ export interface components {
       name: string;
       avatar?: string | null;
     };
+    /**
+     * @description Notification preference for a channel or server
+     * @enum {string}
+     */
+    NotificationSettingPreference: "AllMessages" | "Mentions" | "None";
     /** @description Information returned when creating server */
     CreateServerLegacyResponse: {
       /** @description Server object */
@@ -4594,6 +4610,50 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["CreateWebhookBody"];
+      };
+    };
+  };
+  /** Fetch the kind of notifications you receive for this server. Channels may override this preference */
+  notifications_get_notifications_get: {
+    parameters: {
+      path: {
+        target: components["schemas"]["Id"];
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["NotificationSettingPreference"];
+        };
+      };
+      /** An error occurred. */
+      default: {
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+  };
+  /** Pass the kind of notifications you want to receive for this server. Channels may override this preference */
+  notifications_set_notifications_set: {
+    parameters: {
+      path: {
+        target: components["schemas"]["Id"];
+      };
+    };
+    responses: {
+      /** Success */
+      204: never;
+      /** An error occurred. */
+      default: {
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NotificationSettingPreference"];
       };
     };
   };

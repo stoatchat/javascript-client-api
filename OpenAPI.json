@@ -2778,6 +2778,100 @@
         ]
       }
     },
+    "/channels/{target}/notifications": {
+      "get": {
+        "tags": [
+          "Messaging"
+        ],
+        "summary": "Get notification preferences for the channel",
+        "operationId": "notifications_get_notifications_get",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingPreference"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session Token": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Messaging"
+        ],
+        "summary": "Set notification preferences for the channel",
+        "description": "Pass the kind of notifications you want to receive for this channel. This overrides any server preferences",
+        "operationId": "notifications_set_notifications_set",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationSettingPreference"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "Session Token": []
+          }
+        ]
+      }
+    },
     "/servers/create": {
       "post": {
         "tags": [
@@ -4363,6 +4457,101 @@
             }
           }
         ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "Success"
+          }
+        },
+        "security": [
+          {
+            "Session Token": []
+          }
+        ]
+      }
+    },
+    "/servers/{target}/notifications": {
+      "get": {
+        "tags": [
+          "Server Information"
+        ],
+        "summary": "Get notification preferences for the server",
+        "description": "Fetch the kind of notifications you receive for this server. Channels may override this preference",
+        "operationId": "notifications_get_notifications_get",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingPreference"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session Token": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Server Information"
+        ],
+        "summary": "Set notification preferences for the server",
+        "description": "Pass the kind of notifications you want to receive for this server. Channels may override this preference",
+        "operationId": "notifications_set_notifications_set",
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationSettingPreference"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "default": {
             "description": "An error occurred.",
@@ -11834,6 +12023,15 @@
             "nullable": true
           }
         }
+      },
+      "NotificationSettingPreference": {
+        "description": "Notification preference for a channel or server",
+        "type": "string",
+        "enum": [
+          "AllMessages",
+          "Mentions",
+          "None"
+        ]
       },
       "CreateServerLegacyResponse": {
         "description": "Information returned when creating server",

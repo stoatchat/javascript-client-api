@@ -12,6 +12,14 @@ export interface paths {
     /** Retrieve your user information. */
     get: operations["fetch_self_fetch"];
   };
+  "/users/@me/entitlements": {
+    /**
+     * Retrieve the entitlements you currently hold, such as an active premium subscription.
+     *
+     * Entitlements stop applying at `expires_at`. New entitlements will be in `EntitlementsUpdate` events; however, an entitlement that simply runs out does not send an event event, so you should compare `expires_at` against the current time.
+     */
+    get: operations["fetch_entitlements_fetch_entitlements"];
+  };
   "/users/{target}": {
     /** Retrieve a user's information. */
     get: operations["fetch_user_fetch"];
@@ -1238,6 +1246,38 @@ export interface components {
       /** @description Id of the owner of this bot */
       owner: string;
     };
+    /** @description Entitlement held by a user */
+    Entitlement: {
+      /** @description Entitlement key */
+      key: components["schemas"]["EntitlementKey"];
+      /** @description Time at which this entitlement stops granting access */
+      expires_at: components["schemas"]["ISO8601 Timestamp"];
+      /**
+       * Format: int64
+       * @description Revision of this entitlement, only ever increases
+       */
+      revision: number;
+      /** @description Name of the issuer that last set this entitlement */
+      source: string;
+      /**
+       * @description Start of the holder's current streak of access
+       *
+       * Carries across lapses the issuer considers short, so it can be earlier than the access running now.
+       */
+      since: components["schemas"]["ISO8601 Timestamp"];
+    };
+    /**
+     * @description Entitlement key
+     *
+     * Each key is identified by a fixed ULID that must be consistent everywhere.
+     */
+    EntitlementKey: "01M4RAYY7V89HXNNNJNN7003CE" | "01M9VFJ37S00000000000ST0AT";
+    /**
+     * Format: date-time
+     * @description ISO8601 formatted timestamp
+     * @example 1970-01-01T00:00:00Z
+     */
+    "ISO8601 Timestamp": string;
     Id: string;
     /** @description User flag reponse */
     FlagResponse: {
@@ -1684,12 +1724,6 @@ export interface components {
           /** @description Timestamp at which this invite expires */
           expires?: components["schemas"]["ISO8601 Timestamp"] | null;
         };
-    /**
-     * Format: date-time
-     * @description ISO8601 formatted timestamp
-     * @example 1970-01-01T00:00:00Z
-     */
-    "ISO8601 Timestamp": string;
     /** @description Create Invite */
     DataCreateInvite: {
       /**
@@ -3399,6 +3433,26 @@ export interface operations {
       200: {
         content: {
           "application/json": components["schemas"]["User"];
+        };
+      };
+      /** An error occurred. */
+      default: {
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+  };
+  /**
+   * Retrieve the entitlements you currently hold, such as an active premium subscription.
+   *
+   * Entitlements stop applying at `expires_at`. New entitlements will be in `EntitlementsUpdate` events; however, an entitlement that simply runs out does not send an event event, so you should compare `expires_at` against the current time.
+   */
+  fetch_entitlements_fetch_entitlements: {
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["Entitlement"][];
         };
       };
       /** An error occurred. */

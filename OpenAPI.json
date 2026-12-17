@@ -95,6 +95,46 @@
         ]
       }
     },
+    "/users/@me/entitlements": {
+      "get": {
+        "tags": [
+          "User Information"
+        ],
+        "summary": "Fetch Entitlements",
+        "description": "Retrieve the entitlements you currently hold, such as an active premium subscription.\n\nEntitlements stop applying at `expires_at`. New entitlements will be in `EntitlementsUpdate` events; however, an entitlement that simply runs out does not send an event event, so you should compare `expires_at` against the current time.",
+        "operationId": "fetch_entitlements_fetch_entitlements",
+        "responses": {
+          "default": {
+            "description": "An error occurred.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Entitlement"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Session Token": []
+          }
+        ]
+      }
+    },
     "/users/{target}": {
       "get": {
         "tags": [
@@ -9149,6 +9189,77 @@
           }
         }
       },
+      "Entitlement": {
+        "description": "Entitlement held by a user",
+        "type": "object",
+        "required": [
+          "expires_at",
+          "key",
+          "revision",
+          "since",
+          "source"
+        ],
+        "properties": {
+          "key": {
+            "description": "Entitlement key",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntitlementKey"
+              }
+            ]
+          },
+          "expires_at": {
+            "description": "Time at which this entitlement stops granting access",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ISO8601 Timestamp"
+              }
+            ]
+          },
+          "revision": {
+            "description": "Revision of this entitlement, only ever increases",
+            "type": "integer",
+            "format": "int64"
+          },
+          "source": {
+            "description": "Name of the issuer that last set this entitlement",
+            "type": "string"
+          },
+          "since": {
+            "description": "Start of the holder's current streak of access\n\nCarries across lapses the issuer considers short, so it can be earlier than the access running now.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ISO8601 Timestamp"
+              }
+            ]
+          }
+        }
+      },
+      "EntitlementKey": {
+        "description": "Entitlement key\n\nEach key is identified by a fixed ULID that must be consistent everywhere.",
+        "oneOf": [
+          {
+            "description": "UpcomingSubscription",
+            "type": "string",
+            "enum": [
+              "01M4RAYY7V89HXNNNJNN7003CE"
+            ]
+          },
+          {
+            "description": "Stoat Staff",
+            "type": "string",
+            "enum": [
+              "01M9VFJ37S00000000000ST0AT"
+            ]
+          }
+        ]
+      },
+      "ISO8601 Timestamp": {
+        "description": "ISO8601 formatted timestamp",
+        "type": "string",
+        "format": "date-time",
+        "example": "1970-01-01T00:00:00Z"
+      },
       "Id": {
         "type": "string"
       },
@@ -10214,12 +10325,6 @@
             }
           }
         ]
-      },
-      "ISO8601 Timestamp": {
-        "description": "ISO8601 formatted timestamp",
-        "type": "string",
-        "format": "date-time",
-        "example": "1970-01-01T00:00:00Z"
       },
       "DataCreateInvite": {
         "description": "Create Invite",

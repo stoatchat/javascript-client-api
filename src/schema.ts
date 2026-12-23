@@ -582,6 +582,10 @@ export interface components {
       new_user: components["schemas"]["UserLimits"];
       /** @description Default User Limits */
       default: components["schemas"]["UserLimits"];
+      /** @description Entitlements Limits overrides by entitlement id */
+      entitlements: {
+        [key: string]: components["schemas"]["UserLimitOverrides"];
+      };
     };
     /** Global limits */
     GlobalLimits: {
@@ -674,6 +678,28 @@ export interface components {
       /** @description min/max aspect ratios */
       video_aspect_ratio: number[];
       file_upload_size_limits: { [key: string]: number };
+    };
+    /**
+     * User Limit Overrides
+     * @description Unset fields fall back to `new_user` or `default`; with several entitlements the most generous value wins
+     */
+    UserLimitOverrides: {
+      /** Format: int64 */
+      outgoing_friend_requests?: number | null;
+      /** Format: int64 */
+      bots?: number | null;
+      /** Format: int64 */
+      message_length?: number | null;
+      /** Format: int64 */
+      message_attachments?: number | null;
+      /** Format: int64 */
+      servers?: number | null;
+      /** Format: int64 */
+      voice_quality?: number | null;
+      video?: boolean | null;
+      video_resolution?: number[] | null;
+      video_aspect_ratio?: number[] | null;
+      file_upload_size_limits?: { [key: string]: number } | null;
     };
     /** Legal links */
     LegalLinks: {
@@ -1351,6 +1377,15 @@ export interface components {
       content?: string | null;
       /** @description Background visible on user's profile */
       background?: components["schemas"]["File"] | null;
+      /** @description Public badges derived from the user's active entitlements */
+      entitlement_badges?: components["schemas"]["EntitlementBadge"][];
+    };
+    /** @description Public badge derived from an active entitlement */
+    EntitlementBadge: {
+      /** @description Entitlement key */
+      key: components["schemas"]["EntitlementKey"];
+      /** @description Start of the holder's current streak of access */
+      since: components["schemas"]["ISO8601 Timestamp"];
     };
     /** @description Channel */
     Channel:

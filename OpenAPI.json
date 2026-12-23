@@ -7057,6 +7057,7 @@
         "type": "object",
         "required": [
           "default",
+          "entitlements",
           "global",
           "new_user"
         ],
@@ -7084,6 +7085,13 @@
                 "$ref": "#/components/schemas/UserLimits"
               }
             ]
+          },
+          "entitlements": {
+            "description": "Entitlements Limits overrides by entitlement id",
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/UserLimitOverrides"
+            }
           }
         }
       },
@@ -7239,6 +7247,76 @@
               "format": "uint",
               "minimum": 0.0
             }
+          }
+        }
+      },
+      "UserLimitOverrides": {
+        "title": "User Limit Overrides",
+        "description": "Unset fields fall back to `new_user` or `default`; with several entitlements the most generous value wins",
+        "type": "object",
+        "properties": {
+          "outgoing_friend_requests": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "bots": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "message_length": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "message_attachments": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "servers": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "voice_quality": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "video": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "video_resolution": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "nullable": true
+          },
+          "video_aspect_ratio": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "nullable": true
+          },
+          "file_upload_size_limits": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "uint",
+              "minimum": 0.0
+            },
+            "nullable": true
           }
         }
       },
@@ -9429,6 +9507,39 @@
               }
             ],
             "nullable": true
+          },
+          "entitlement_badges": {
+            "description": "Public badges derived from the user's active entitlements",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntitlementBadge"
+            }
+          }
+        }
+      },
+      "EntitlementBadge": {
+        "description": "Public badge derived from an active entitlement",
+        "type": "object",
+        "required": [
+          "key",
+          "since"
+        ],
+        "properties": {
+          "key": {
+            "description": "Entitlement key",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EntitlementKey"
+              }
+            ]
+          },
+          "since": {
+            "description": "Start of the holder's current streak of access",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ISO8601 Timestamp"
+              }
+            ]
           }
         }
       },

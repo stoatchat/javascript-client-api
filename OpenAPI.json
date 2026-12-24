@@ -10535,6 +10535,15 @@
             },
             "nullable": true
           },
+          "voice": {
+            "description": "Voice message\n\nThis field contains the preview metadata shown to clients. When this is specified, there must also be exactly one audio attachment and no content.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VoiceMessage"
+              }
+            ],
+            "nullable": true
+          },
           "edited": {
             "description": "Time at which this message was last edited",
             "allOf": [
@@ -11008,6 +11017,25 @@
             }
           }
         ]
+      },
+      "VoiceMessage": {
+        "type": "object",
+        "required": [
+          "preview"
+        ],
+        "properties": {
+          "preview": {
+            "description": "The preview data for the voice message\n\nAn array of 8-64 integers 0-255.",
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 0.0
+            },
+            "maxItems": 64,
+            "minItems": 8
+          }
+        }
       },
       "Embed": {
         "description": "Embed",
@@ -11739,6 +11767,15 @@
             "items": {
               "type": "string"
             },
+            "nullable": true
+          },
+          "voice": {
+            "description": "Metadata for voice messages.\n\nMust be accompanied by a single attachment with an audio file, and no content.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/VoiceMessage"
+              }
+            ],
             "nullable": true
           },
           "replies": {

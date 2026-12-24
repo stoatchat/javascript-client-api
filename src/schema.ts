@@ -1791,6 +1791,12 @@ export interface components {
       system?: components["schemas"]["SystemMessage"] | null;
       /** @description Array of attachments */
       attachments?: components["schemas"]["File"][] | null;
+      /**
+       * @description Voice message
+       *
+       * This field contains the preview metadata shown to clients. When this is specified, there must also be exactly one audio attachment and no content.
+       */
+      voice?: components["schemas"]["VoiceMessage"] | null;
       /** @description Time at which this message was last edited */
       edited?: components["schemas"]["ISO8601 Timestamp"] | null;
       /** @description Attached embeds to this message */
@@ -1929,6 +1935,14 @@ export interface components {
           by: string;
           finished_at?: components["schemas"]["ISO8601 Timestamp"] | null;
         };
+    VoiceMessage: {
+      /**
+       * @description The preview data for the voice message
+       *
+       * An array of 8-64 integers 0-255.
+       */
+      preview: number[];
+    };
     /** @description Embed */
     Embed:
       | {
@@ -2195,6 +2209,12 @@ export interface components {
       content?: string | null;
       /** @description Attachments to include in message */
       attachments?: string[] | null;
+      /**
+       * @description Metadata for voice messages.
+       *
+       * Must be accompanied by a single attachment with an audio file, and no content.
+       */
+      voice?: components["schemas"]["VoiceMessage"] | null;
       /** @description Messages to reply to */
       replies?: components["schemas"]["ReplyIntent"][] | null;
       /**

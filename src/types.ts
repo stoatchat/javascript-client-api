@@ -57,6 +57,7 @@ export type Member = components['schemas']['Member'];
 export type MemberCompositeKey = components['schemas']['MemberCompositeKey'];
 export type MessageWebhook = components['schemas']['MessageWebhook'];
 export type SystemMessage = components['schemas']['SystemMessage'];
+export type VoiceMessage = components['schemas']['VoiceMessage'];
 export type Embed = components['schemas']['Embed'];
 export type Special = components['schemas']['Special'];
 export type LightspeedType = components['schemas']['LightspeedType'];

@@ -773,6 +773,11 @@ export interface components {
         }
       | {
           /** @enum {string} */
+          type: "AccountRestricted";
+          restriction: string;
+        }
+      | {
+          /** @enum {string} */
           type: "UnknownChannel";
         }
       | {

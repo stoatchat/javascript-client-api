@@ -7548,6 +7548,24 @@
           {
             "type": "object",
             "required": [
+              "restriction",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "AccountRestricted"
+                ]
+              },
+              "restriction": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
               "type"
             ],
             "properties": {

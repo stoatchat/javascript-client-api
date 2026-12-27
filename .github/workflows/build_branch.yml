@@ -1,0 +1,38 @@
+name: Build API branch
+
+# backend pushes OpenAPI.json to branch/<backend branch>; build typings on top.
+on:
+  push:
+    branches:
+      - "branch/**"
+
+concurrency:
+  group: build-branch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - name: Use Node.js LTS
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22.x
+          cache: "pnpm"
+      - name: Install packages
+        run: pnpm install --frozen-lockfile
+      - name: Build package
+        run: pnpm build
+      - name: Commit changes
+        uses: EndBug/add-and-commit@v9
+        with:
+          author_name: Stoat CI
+          author_email: stoat-ci@users.noreply.github.com
+          message: "chore: build library from latest spec [skip ci]"

@@ -189,6 +189,7 @@ export type APIRoutes =
 | { method: 'post', path: `/auth/account/reset_password`, parts: 3, params: paths['/auth/account/reset_password']['post']['requestBody']['content']['application/json'], response: undefined }
 | { method: 'patch', path: `/auth/account/reset_password`, parts: 3, params: paths['/auth/account/reset_password']['patch']['requestBody']['content']['application/json'], response: undefined }
 | { method: 'post', path: `/auth/session/login`, parts: 3, params: paths['/auth/session/login']['post']['requestBody']['content']['application/json'], response: paths['/auth/session/login']['post']['responses']['200']['content']['application/json'] }
+| { method: 'post', path: `/auth/session/login/passkey`, parts: 4, params: undefined, response: paths['/auth/session/login/passkey']['post']['responses']['200']['content']['application/json'] }
 | { method: 'post', path: `/auth/session/logout`, parts: 3, params: undefined, response: undefined }
 | { method: 'get', path: `/auth/session/all`, parts: 3, params: undefined, response: paths['/auth/session/all']['get']['responses']['200']['content']['application/json'] }
 | { method: 'delete', path: `/auth/session/all`, parts: 3, params: paths['/auth/session/all']['delete']['parameters']['query'], response: undefined }
@@ -201,6 +202,14 @@ export type APIRoutes =
 | { method: 'post', path: `/auth/mfa/recovery`, parts: 3, params: undefined, response: paths['/auth/mfa/recovery']['post']['responses']['200']['content']['application/json'] }
 | { method: 'patch', path: `/auth/mfa/recovery`, parts: 3, params: undefined, response: paths['/auth/mfa/recovery']['patch']['responses']['200']['content']['application/json'] }
 | { method: 'get', path: `/auth/mfa/methods`, parts: 3, params: undefined, response: paths['/auth/mfa/methods']['get']['responses']['200']['content']['application/json'] }
+| { method: 'post', path: `/auth/mfa/passkeys/challenge`, parts: 4, params: undefined, response: paths['/auth/mfa/passkeys/challenge']['post']['responses']['200']['content']['application/json'] }
+| { method: 'delete', path: `/auth/mfa/passkeys/${string}`, parts: 4, params: undefined, response: undefined }
+| { method: 'delete', path: '-/auth/mfa/passkeys/{id}', parts: 4, params: undefined, response: undefined }
+| { method: 'patch', path: `/auth/mfa/passkeys/${string}`, parts: 4, params: paths['/auth/mfa/passkeys/{id}']['patch']['requestBody']['content']['application/json'], response: paths['/auth/mfa/passkeys/{id}']['patch']['responses']['200']['content']['application/json'] }
+| { method: 'patch', path: '-/auth/mfa/passkeys/{id}', parts: 4, params: paths['/auth/mfa/passkeys/{id}']['patch']['requestBody']['content']['application/json'], response: paths['/auth/mfa/passkeys/{id}']['patch']['responses']['200']['content']['application/json'] }
+| { method: 'get', path: `/auth/mfa/passkeys`, parts: 3, params: undefined, response: paths['/auth/mfa/passkeys']['get']['responses']['200']['content']['application/json'] }
+| { method: 'put', path: `/auth/mfa/passkeys`, parts: 3, params: paths['/auth/mfa/passkeys']['put']['requestBody']['content']['application/json'], response: paths['/auth/mfa/passkeys']['put']['responses']['200']['content']['application/json'] }
+| { method: 'post', path: `/auth/mfa/passkeys`, parts: 3, params: undefined, response: paths['/auth/mfa/passkeys']['post']['responses']['200']['content']['application/json'] }
 | { method: 'put', path: `/auth/mfa/totp`, parts: 3, params: paths['/auth/mfa/totp']['put']['requestBody']['content']['application/json'], response: undefined }
 | { method: 'post', path: `/auth/mfa/totp`, parts: 3, params: undefined, response: paths['/auth/mfa/totp']['post']['responses']['200']['content']['application/json'] }
 | { method: 'delete', path: `/auth/mfa/totp`, parts: 3, params: undefined, response: undefined }

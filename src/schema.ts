@@ -395,6 +395,10 @@ export interface paths {
     /** Login to an account. */
     post: operations["login_login"];
   };
+  "/auth/session/login/passkey": {
+    /** Create a challenge for passwordless login. Send the result to `POST /session/login` */
+    post: operations["login_passkey_login_passkey"];
+  };
   "/auth/session/logout": {
     /** Delete current session. */
     post: operations["logout_logout"];
@@ -428,6 +432,27 @@ export interface paths {
   "/auth/mfa/methods": {
     /** Fetch available MFA methods. */
     get: operations["get_mfa_methods_get_mfa_methods"];
+  };
+  "/auth/mfa/passkeys/challenge": {
+    /**
+     * Create a challenge for one of the account's passkeys.
+     *
+     * Use either a session token (X-Session-Token; to create an MFA ticket) or an MFA ticket (X-MFA-Ticket; to log in) as authorization
+     */
+    post: operations["passkey_challenge_passkey_challenge"];
+  };
+  "/auth/mfa/passkeys/{id}": {
+    /** Remove a registered passkey */
+    delete: operations["passkey_delete_passkey_delete"];
+    /** Rename a registered passkey. */
+    patch: operations["passkey_edit_passkey_edit"];
+  };
+  "/auth/mfa/passkeys": {
+    /** Fetch passkeys registered to this account */
+    get: operations["passkey_list_passkey_list"];
+    /** Finish registering a new passkey with the result from the client. */
+    put: operations["passkey_register_finish_passkey_register_finish"];
+    post: operations["passkey_register_start_passkey_register_start"];
   };
   "/auth/mfa/totp": {
     /** Generate a new secret for TOTP. */
@@ -1142,6 +1167,16 @@ export interface components {
       | {
           /** @enum {string} */
           type: "DisallowedMFAMethod";
+        }
+      | {
+          /** @enum {string} */
+          type: "TooManyPasskeys";
+          /** Format: uint */
+          max: number;
+        }
+      | {
+          /** @enum {string} */
+          type: "PasskeyAlreadyRegistered";
         }
     ) & {
       /** @description Where this error occurred */
@@ -3339,7 +3374,7 @@ export interface components {
       auth: string;
     };
     /** @enum {string} */
-    MFAMethod: "Password" | "Recovery" | "Totp";
+    MFAMethod: "Password" | "Recovery" | "Totp" | "Passkey";
     /** Login Data */
     DataLogin:
       | {
@@ -3365,6 +3400,14 @@ export interface components {
           mfa_response?: components["schemas"]["MFAResponse"] | null;
           /** @description Friendly name used for the session */
           friendly_name?: string | null;
+        }
+      | {
+          /** @description Challenge token from `POST /auth/session/login/passkey` */
+          passkey_challenge: string;
+          /** @description `PublicKeyCredential` returned by `navigator.credentials.get` */
+          passkey_response: unknown;
+          /** @description Friendly name used for the session */
+          friendly_name?: string | null;
         };
     /** @description MFA response */
     MFAResponse:
@@ -3376,7 +3419,18 @@ export interface components {
         }
       | {
           totp_code: string;
+        }
+      | {
+          passkey_challenge: string;
+          passkey_response: unknown;
         };
+    /** Passkey Authentication Challenge */
+    ResponsePasskeyChallenge: {
+      /** @description Challenge token, send this back with the passkey response */
+      challenge: string;
+      /** @description `CredentialRequestOptions` to pass to `navigator.credentials.get` */
+      options: unknown;
+    };
     SessionInfo: {
       _id: string;
       name: string;
@@ -3391,8 +3445,42 @@ export interface components {
       trusted_handover?: boolean;
       email_mfa?: boolean;
       totp_mfa?: boolean;
-      security_key_mfa?: boolean;
+      passkey_mfa?: boolean;
       recovery_active?: boolean;
+    };
+    /** Passkey */
+    PasskeyInfo: {
+      /** @description Unique Id */
+      _id: string;
+      /** @description User provided name for this passkey */
+      name: string;
+      /** @description Whether this passkey can be used for passwordless login, as reported by the client at registration */
+      discoverable: boolean;
+      /** @description When this passkey was registered */
+      created_at: components["schemas"]["ISO8601 Timestamp"];
+      /** @description When this passkey was last used to authenticate */
+      last_used?: components["schemas"]["ISO8601 Timestamp"] | null;
+    };
+    /** Passkey Edit Data */
+    DataEditPasskey: {
+      /** @description New name for this passkey */
+      name: string;
+    };
+    /** Passkey Registration Data */
+    DataRegisterPasskey: {
+      /** @description Challenge token from `POST /auth/mfa/passkeys` */
+      challenge: string;
+      /** @description Name for this passkey */
+      name: string;
+      /** @description `PublicKeyCredential` returned by `navigator.credentials.create` */
+      credential: unknown;
+    };
+    /** Passkey Registration Challenge */
+    ResponsePasskeyRegistration: {
+      /** @description Challenge token, send this back when finishing registration */
+      challenge: string;
+      /** @description `CredentialCreationOptions` to pass to `navigator.credentials.create` */
+      options: unknown;
     };
     /** Totp Secret */
     ResponseTotpSecret: {
@@ -5854,6 +5942,22 @@ export interface operations {
       };
     };
   };
+  /** Create a challenge for passwordless login. Send the result to `POST /session/login` */
+  login_passkey_login_passkey: {
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ResponsePasskeyChallenge"];
+        };
+      };
+      /** An error occurred. */
+      default: {
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+  };
   /** Delete current session. */
   logout_logout: {
     responses: {
@@ -6020,6 +6124,116 @@ export interface operations {
       200: {
         content: {
           "application/json": components["schemas"]["MFAMethod"][];
+        };
+      };
+    };
+  };
+  /**
+   * Create a challenge for one of the account's passkeys.
+   *
+   * Use either a session token (X-Session-Token; to create an MFA ticket) or an MFA ticket (X-MFA-Ticket; to log in) as authorization
+   */
+  passkey_challenge_passkey_challenge: {
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ResponsePasskeyChallenge"];
+        };
+      };
+      /** An error occurred. */
+      default: {
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+  };
+  /** Remove a registered passkey */
+  passkey_delete_passkey_delete: {
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+    responses: {
+      /** Success */
+      204: never;
+      /** An error occurred. */
+      default: {
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+  };
+  /** Rename a registered passkey. */
+  passkey_edit_passkey_edit: {
+    parameters: {
+      path: {
+        id: string;
+      };
+    };
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["PasskeyInfo"];
+        };
+      };
+      /** An error occurred. */
+      default: {
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DataEditPasskey"];
+      };
+    };
+  };
+  /** Fetch passkeys registered to this account */
+  passkey_list_passkey_list: {
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["PasskeyInfo"][];
+        };
+      };
+    };
+  };
+  /** Finish registering a new passkey with the result from the client. */
+  passkey_register_finish_passkey_register_finish: {
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["PasskeyInfo"];
+        };
+      };
+      /** An error occurred. */
+      default: {
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DataRegisterPasskey"];
+      };
+    };
+  };
+  passkey_register_start_passkey_register_start: {
+    responses: {
+      200: {
+        content: {
+          "application/json": components["schemas"]["ResponsePasskeyRegistration"];
+        };
+      };
+      /** An error occurred. */
+      default: {
+        content: {
+          "application/json": components["schemas"]["Error"];
         };
       };
     };

@@ -20,6 +20,7 @@ export type RelationshipStatus = components['schemas']['RelationshipStatus'];
 export type UserStatus = components['schemas']['UserStatus'];
 export type Presence = components['schemas']['Presence'];
 export type BotInformation = components['schemas']['BotInformation'];
+export type UserIndicator = components['schemas']['UserIndicator'];
 export type Entitlement = components['schemas']['Entitlement'];
 export type EntitlementKey = components['schemas']['EntitlementKey'];
 export type ISO8601_Timestamp = components['schemas']['ISO8601 Timestamp'];

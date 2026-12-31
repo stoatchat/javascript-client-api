@@ -1143,6 +1143,12 @@ export interface components {
           /** @enum {string} */
           type: "DisallowedMFAMethod";
         }
+      | {
+          /** @enum {string} */
+          type: "MissingEntitlement";
+          /** @description The missing entitlement ID */
+          entitlement: string;
+        }
     ) & {
       /** @description Where this error occurred */
       location?: string | null;
@@ -1187,6 +1193,8 @@ export interface components {
       relationship: components["schemas"]["RelationshipStatus"];
       /** @description Whether this user is currently online */
       online: boolean;
+      /** @description A custom indicator set by the user, if available */
+      indicator?: components["schemas"]["UserIndicator"] | null;
     };
     /** @description File */
     File: {
@@ -1277,6 +1285,8 @@ export interface components {
       /** @description Id of the owner of this bot */
       owner: string;
     };
+    /** @enum {integer} */
+    UserIndicator: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
     /** @description Entitlement held by a user */
     Entitlement: {
       /** @description Entitlement key */
@@ -1344,6 +1354,8 @@ export interface components {
        * @description Enum of user flags
        */
       flags?: number | null;
+      /** @description The user's custom indicator, if available from entitlements */
+      indicator?: components["schemas"]["UserIndicator"] | null;
       /**
        * @description Fields to remove from user object
        * @default []
@@ -1367,6 +1379,7 @@ export interface components {
           | "ProfileBackground"
           | "DisplayName"
           | "Pronouns"
+          | "Indicator"
         )
       | "Internal";
     /** Username Information */
@@ -1848,6 +1861,8 @@ export interface components {
       can_publish?: boolean;
       /** @description Whether the member is server-wide voice deafened */
       can_receive?: boolean;
+      /** @description Member's server indicator */
+      indicator?: components["schemas"]["UserIndicator"] | null;
     };
     /** @description Composite primary key consisting of server and user id */
     MemberCompositeKey: {
@@ -2674,6 +2689,8 @@ export interface components {
       can_receive?: boolean | null;
       /** @description voice channel to move to if already in a voice channel */
       voice_channel?: string | null;
+      /** @description Server typing indicator */
+      indicator?: components["schemas"]["UserIndicator"] | null;
       /**
        * @description Fields to remove from channel object
        * @default []
@@ -2693,7 +2710,8 @@ export interface components {
       | "CanReceive"
       | "CanPublish"
       | "JoinedAt"
-      | "VoiceChannel";
+      | "VoiceChannel"
+      | "Indicator";
     /** Query members by name */
     MemberQueryResponse: {
       /** @description List of members */
@@ -3035,6 +3053,7 @@ export interface components {
       timeout?: components["schemas"]["ISO8601 Timestamp"] | null;
       can_publish?: boolean | null;
       can_receive?: boolean | null;
+      indicator?: components["schemas"]["UserIndicator"] | null;
     };
     PartialServer: {
       id?: string | null;

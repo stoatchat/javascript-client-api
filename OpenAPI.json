@@ -5245,6 +5245,9 @@
             "Session Token": []
           },
           {
+            "Session Token": []
+          },
+          {
             "Valid MFA Ticket": []
           }
         ]
@@ -5824,6 +5827,9 @@
           },
           {
             "Session Token": []
+          },
+          {
+            "Session Token": []
           }
         ]
       }
@@ -5894,6 +5900,9 @@
         "security": [
           {
             "Session Token": []
+          },
+          {
+            "Session Token": []
           }
         ]
       },
@@ -5960,6 +5969,9 @@
         "security": [
           {
             "Valid MFA Ticket": []
+          },
+          {
+            "Session Token": []
           },
           {
             "Session Token": []

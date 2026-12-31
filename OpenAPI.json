@@ -8852,6 +8852,25 @@
                 ]
               }
             }
+          },
+          {
+            "type": "object",
+            "required": [
+              "entitlement",
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "MissingEntitlement"
+                ]
+              },
+              "entitlement": {
+                "description": "The missing entitlement ID",
+                "type": "string"
+              }
+            }
           }
         ],
         "properties": {
@@ -8956,6 +8975,15 @@
           "online": {
             "description": "Whether this user is currently online",
             "type": "boolean"
+          },
+          "indicator": {
+            "description": "A custom indicator set by the user, if available",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserIndicator"
+              }
+            ],
+            "nullable": true
           }
         }
       },
@@ -9297,6 +9325,19 @@
           }
         }
       },
+      "UserIndicator": {
+        "type": "integer",
+        "enum": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
       "Entitlement": {
         "description": "Entitlement held by a user",
         "type": "object",
@@ -9441,6 +9482,15 @@
             "format": "int32",
             "nullable": true
           },
+          "indicator": {
+            "description": "The user's custom indicator, if available from entitlements",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserIndicator"
+              }
+            ],
+            "nullable": true
+          },
           "remove": {
             "description": "Fields to remove from user object",
             "default": [],
@@ -9483,7 +9533,8 @@
               "ProfileContent",
               "ProfileBackground",
               "DisplayName",
-              "Pronouns"
+              "Pronouns",
+              "Indicator"
             ]
           },
           {
@@ -10722,6 +10773,15 @@
           "can_receive": {
             "description": "Whether the member is server-wide voice deafened",
             "type": "boolean"
+          },
+          "indicator": {
+            "description": "Member's server indicator",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserIndicator"
+              }
+            ],
+            "nullable": true
           }
         }
       },
@@ -12967,6 +13027,15 @@
             "type": "string",
             "nullable": true
           },
+          "indicator": {
+            "description": "Server typing indicator",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserIndicator"
+              }
+            ],
+            "nullable": true
+          },
           "remove": {
             "description": "Fields to remove from channel object",
             "default": [],
@@ -12989,7 +13058,8 @@
           "CanReceive",
           "CanPublish",
           "JoinedAt",
-          "VoiceChannel"
+          "VoiceChannel",
+          "Indicator"
         ]
       },
       "MemberQueryResponse": {
@@ -14103,6 +14173,14 @@
           },
           "can_receive": {
             "type": "boolean",
+            "nullable": true
+          },
+          "indicator": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserIndicator"
+              }
+            ],
             "nullable": true
           }
         }
